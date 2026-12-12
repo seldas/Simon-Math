@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Singapore Math CWP Workbook — Local Practice</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Column 1: Topics & Navigation -->
+    <aside class="nav-sidebar">
+      <div class="brand">
+        <div class="brand-icon">📘</div>
+        <div>
+          <h1>CWP Workbook</h1>
+          <p class="brand-sub">Grade 5–6 • Paper + Local</p>
+        </div>
+      </div>
+
+      <button id="btn-open-generate" class="btn btn-primary btn-full">+ Generate New Problem</button>
+
+      <div class="nav-section-title">Views</div>
+      <div id="view-list" class="nav-list">
+        <button class="nav-item active" data-filter-type="view" data-value="all">
+          <span>📚 All Problems</span>
+          <span class="nav-count" id="count-all">0</span>
+        </button>
+        <button class="nav-item" data-filter-type="view" data-value="review">
+          <span>🔖 Review (错题本)</span>
+          <span class="nav-count" id="count-review">0</span>
+        </button>
+        <button class="nav-item" data-filter-type="view" data-value="mastered">
+          <span>✅ Mastered</span>
+          <span class="nav-count" id="count-mastered">0</span>
+        </button>
+      </div>
+
+      <div class="nav-section-title">Topics (按类型分类)</div>
+      <div id="category-list" class="nav-list nav-scroll"></div>
+
+      <div class="nav-footer">
+        <div class="grade-pills">
+          <button class="grade-pill active" data-grade="all">All</button>
+          <button class="grade-pill" data-grade="5">G5</button>
+          <button class="grade-pill" data-grade="6">G6</button>
+        </div>
+        <div class="footer-btns">
+          <button id="btn-open-admin" class="btn btn-ghost btn-sm" title="Admin Statistics">📊 Admin</button>
+          <button id="btn-open-settings" class="btn btn-ghost btn-sm" title="Settings">⚙️</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Column 2: Filtered Problem List -->
+    <section class="list-pane">
+      <div class="list-header">
+        <h2 id="list-heading">All Problems</h2>
+        <button id="btn-random" class="btn btn-ghost btn-sm" title="Pick a random problem from this list">🎲 Random</button>
+      </div>
+      <div class="list-search-wrap">
+        <input id="list-search" type="search" placeholder="Search title or keyword..." />
+      </div>
+      <div id="problem-list" class="problem-list"></div>
+    </section>
+
+    <!-- Column 3: Main Paper-First Problem & Solution Desk -->
+    <main class="desk-pane">
+      <div id="welcome-state" class="welcome-state">
+        <div class="welcome-icon">📐</div>
+        <h2>Ready to Practice Singapore Math?</h2>
+        <p>Pick a topic on the left, or start with a random Grade 5–6 Challenging Word Problem.<br />Your timer starts automatically as soon as you open a problem.</p>
+        <div class="welcome-actions">
+          <button id="btn-welcome-random" class="btn btn-primary btn-lg">🎲 Pick a Random Problem</button>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">📝</div>
+        <h3>No problems in this filter yet</h3>
+        <p>Click <strong>+ Generate New Problem</strong> to create one locally, or pick another topic.</p>
+      </div>
+
+      <article id="problem-desk" class="desk-content hidden">
+        <!-- Top Meta & Tools -->
+        <div class="desk-topbar">
+          <div class="badges">
+            <span id="badge-category" class="badge badge-cat">Ratio</span>
+            <span id="badge-grade" class="badge badge-grade">Grade 5</span>
+            <span id="badge-difficulty" class="badge badge-diff">Challenging</span>
+          </div>
+          <div class="desk-tools">
+            <div class="timer-box">
+              <span id="timer-display">00:00</span>
+              <button id="btn-timer-toggle" class="btn-icon" title="Start / Pause Timer">▶</button>
+              <button id="btn-timer-reset" class="btn-icon" title="Reset Timer">↺</button>
+            </div>
+            <button id="btn-toggle-zh" class="btn btn-ghost btn-sm">中文对照</button>
+            <button id="btn-print" class="btn btn-ghost btn-sm">🖨️ Print</button>
+            <button id="btn-next-problem" class="btn btn-primary btn-sm">Next →</button>
+          </div>
+        </div>
+
+        <h1 id="problem-title" class="problem-title">Problem Title</h1>
+
+        <!-- Large Textbook-style Question Box -->
+        <div class="question-card">
+          <div id="problem-text" class="problem-text"></div>
+          <div id="problem-text-zh" class="problem-text-zh hidden"></div>
+          <div class="paper-tip">✏️ Solve on paper first, then reveal hints or step-by-step solutions below to check your work.</div>
+        </div>
+
+        <!-- Progressive Reveal Controls -->
+        <div class="reveal-bar">
+          <button id="btn-toggle-hint" class="btn btn-hint">💡 Show Hint</button>
+          <button id="btn-next-step" class="btn btn-secondary">👣 Reveal Next Step (0/3)</button>
+          <button id="btn-show-all" class="btn btn-primary">✅ Show Full Solution & Answer</button>
+          <button id="btn-hide-all" class="btn btn-ghost btn-sm hidden">🙈 Hide</button>
+        </div>
+
+        <!-- Hint & Bar Model Card -->
+        <section id="hint-card" class="hint-card hidden">
+          <div class="card-label">💡 Hint</div>
+          <p id="hint-text" class="hint-text"></p>
+          <div id="bar-model-container" class="bar-model-box hidden"></div>
+        </section>
+
+        <!-- Step-by-Step Worked Solution -->
+        <section id="solution-section" class="solution-section hidden">
+          <div class="card-label">📖 Step-by-Step Solution (解题步骤)</div>
+          <div id="steps-container" class="steps-container"></div>
+
+          <div id="answer-box" class="answer-box hidden">
+            <div class="answer-row">
+              <span class="answer-label">Final Answer:</span>
+              <span id="final-answer-text" class="answer-value"></span>
+            </div>
+            <p id="takeaway-text" class="takeaway-text"></p>
+          </div>
+        </section>
+
+        <!-- Self-Check & Local Note -->
+        <section class="self-check-card">
+          <div class="self-check-top">
+            <span class="self-check-label">Mark your result after checking on paper:</span>
+            <div class="status-buttons">
+              <button id="btn-mark-mastered" class="btn btn-status" data-status="mastered">✅ Got it Right</button>
+              <button id="btn-mark-review" class="btn btn-status" data-status="review">🔖 Need Review (错题本)</button>
+            </div>
+          </div>
+          <div class="note-row">
+            <input id="note-input" type="text" placeholder="Optional note (e.g. forgot to multiply both terms in bracket, review next week)..." />
+            <button id="btn-save-note" class="btn btn-ghost btn-sm">Save Note</button>
+          </div>
+        </section>
+
+        <!-- Optional Collapsed AI Q&A -->
+        <details class="ask-drawer">
+          <summary>❓ Still confused about a step? Ask Gemini (Optional)</summary>
+          <div class="ask-body">
+            <div class="ask-input-row">
+              <input id="ask-input" type="text" placeholder="e.g. Why did we divide by 3 in Step 2? / 为什么第二步要除以3？" />
+              <button id="btn-ask-send" class="btn btn-primary btn-sm">Ask</button>
+            </div>
+            <div id="ask-response" class="ask-response hidden"></div>
+          </div>
+        </details>
+      </article>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ Local Settings</h3>
+        <button class="btn-close" data-close="modal-settings">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">Add your Gemini API key (saved locally in <code>data/config.json</code>) to generate unlimited new Grade 5–6 problems by topic and ask optional follow-up questions.</p>
+        <div class="form-group">
+          <label for="input-api-key">Gemini API Key</label>
+          <input id="input-api-key" type="password" placeholder="AIza..." />
+          <small id="current-key-status" class="form-hint"></small>
+        </div>
+        <div class="form-group">
+          <label for="select-model">Gemini Model</label>
+          <select id="select-model">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Fast & Recommended)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Higher Math Rigor)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-clear-key" class="btn btn-ghost">Remove Key</button>
+        <button id="btn-save-settings" class="btn btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generate Problem Modal -->
+  <div id="modal-generate" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✨ Generate New CWP Problem</h3>
+        <button class="btn-close" data-close="modal-generate">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">Creates a brand-new Marshall Cavendish CWP-style problem with full worked steps and saves it directly to <code>data/problems.json</code>.</p>
+        <div class="form-group">
+          <label for="gen-category">Topic Category (题型分类)</label>
+          <select id="gen-category"></select>
+        </div>
+        <div class="form-group">
+          <label for="gen-grade">Grade Level</label>
+          <select id="gen-grade">
+            <option value="5">Grade 5 (Primary 5)</option>
+            <option value="6">Grade 6 (Primary 6)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="gen-difficulty">Difficulty</label>
+          <select id="gen-difficulty">
+            <option value="Challenging">Challenging (Standard CWP)</option>
+            <option value="Extra Challenging">Extra Challenging (Put On Your Thinking Cap)</option>
+          </select>
+        </div>
+        <div id="gen-status" class="gen-status hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-generate">Cancel</button>
+        <button id="btn-run-generate" class="btn btn-primary">Generate & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Self-Check Pop-up Modal (when switching problem after viewing answer without choosing) -->
+  <div id="modal-selfcheck" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📝 Did you get this problem right?</h3>
+        <button class="btn-close" id="btn-selfcheck-cancel">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note">You viewed the answer for <strong id="selfcheck-problem-title">this problem</strong>. Please record whether you got it right before moving on:</p>
+        <div class="selfcheck-modal-actions">
+          <button id="btn-popup-mastered" class="btn btn-popup-mastered">✅ Got it Right (做对了)</button>
+          <button id="btn-popup-review" class="btn btn-popup-review">❌ Got it Wrong / Need Review (错题本)</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-popup-skip" class="btn btn-ghost btn-sm">Skip for now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Statistics Modal -->
+  <div id="modal-admin" class="modal-backdrop hidden">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>📊 Admin Statistics & Time Tracking</h3>
+        <button class="btn-close" data-close="modal-admin">✕</button>
+      </div>
+      <div class="modal-body modal-scroll">
+        <div id="admin-summary-cards" class="admin-summary-grid"></div>
+
+        <div class="admin-columns">
+          <div class="admin-col">
+            <h4 class="admin-section-title">Completion Rate by Category (各类别完成比例)</h4>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Completed</th>
+                    <th>Completion %</th>
+                    <th>Right</th>
+                    <th>Review</th>
+                    <th>Avg Time</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-category-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="admin-col">
+            <h4 class="admin-section-title">Problem Time Log (每道题花费时间)</h4>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Problem</th>
+                    <th>Category</th>
+                    <th>Result</th>
+                    <th>Time Spent</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-timelog-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-admin-reset" class="btn btn-danger-ghost btn-sm">Reset All Progress</button>
+        <button class="btn btn-primary" data-close="modal-admin">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

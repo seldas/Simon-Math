@@ -1,0 +1,12 @@
+{
+  "name": "simon-math",
+  "version": "1.0.0",
+  "description": "Local Grade 5-6 Singapore Math Challenging Word Problems workbook for Mac mini",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
