@@ -515,18 +515,34 @@ function bindEvents() {
     });
   }
 
-  el('btn-random').addEventListener('click', pickRandomProblem);
-  el('btn-welcome-random').addEventListener('click', pickRandomProblem);
-
-  el('btn-next-problem').addEventListener('click', () => {
+  function pickGlobalRandomProblem() {
     guardSelfCheck(() => {
-      const filtered = getFilteredProblems();
-      if (filtered.length === 0) return;
-      const idx = filtered.findIndex(p => p.id === state.currentProblem?.id);
-      const next = filtered[(idx + 1) % filtered.length];
-      selectProblem(next.id);
+      const catPool = state.categories.filter(c =>
+        state.problems.some(p => p.category === c.id && (state.filterGrade === 'all' || String(p.grade) === state.filterGrade))
+      );
+      if (catPool.length === 0) return;
+      const chosenCat = catPool[Math.floor(Math.random() * catPool.length)];
+      state.filterType = 'category';
+      state.filterValue = chosenCat.id;
+      state.searchQuery = '';
+      el('list-search').value = '';
+      renderNavigation();
+      renderProblemList();
+
+      const catProblems = getFilteredProblems();
+      const pool = catProblems.length > 1
+        ? catProblems.filter(p => p.id !== state.currentProblem?.id)
+        : catProblems;
+      if (pool.length === 0) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      selectProblem(pick.id);
     });
-  });
+  }
+
+  el('btn-random').addEventListener('click', pickRandomProblem);
+  el('btn-desk-random').addEventListener('click', pickRandomProblem);
+  el('btn-welcome-random').addEventListener('click', pickGlobalRandomProblem);
+  el('btn-global-random').addEventListener('click', pickGlobalRandomProblem);
 
   el('list-search').addEventListener('input', e => {
     state.searchQuery = e.target.value;
