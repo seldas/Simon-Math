@@ -64,7 +64,7 @@ function getConfig() {
   const fileCfg = readJson(CONFIG_FILE, {});
   return {
     apiKey: fileCfg.apiKey || process.env.GEMINI_API_KEY || '',
-    model: fileCfg.model || process.env.GEMINI_MODEL || 'gemini-2.5-flash'
+    model: fileCfg.model || process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
   };
 }
 
@@ -103,12 +103,16 @@ function readBody(req) {
 
 async function callGemini(prompt, systemInstruction, apiKey, model, expectJson = false) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const isGemma = model.startsWith('gemma-');
   const body = {
-    system_instruction: { parts: [{ text: systemInstruction }] },
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    ...(isGemma ? {} : { system_instruction: { parts: [{ text: systemInstruction }] } }),
+    contents: [{
+      role: 'user',
+      parts: [{ text: isGemma ? `${systemInstruction}\n\n---\n\n${prompt}` : prompt }]
+    }],
     generationConfig: {
       temperature: expectJson ? 0.5 : 0.4,
-      ...(expectJson ? { responseMimeType: 'application/json' } : {})
+      ...(expectJson && !isGemma ? { responseMimeType: 'application/json' } : {})
     }
   };
 
@@ -126,7 +130,9 @@ async function callGemini(prompt, systemInstruction, apiKey, model, expectJson =
   const data = await resp.json();
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!text) throw new Error('Empty response from Gemini API');
-  return expectJson ? JSON.parse(text) : text;
+  if (!expectJson) return text;
+  const cleaned = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  return JSON.parse(cleaned);
 }
 
 async function handleGenerateProblem(body) {
@@ -271,7 +277,7 @@ const server = http.createServer(async (req, res) => {
       const current = readJson(CONFIG_FILE, {});
       const updated = {
         apiKey: typeof body.apiKey === 'string' && body.apiKey.trim() !== '' ? body.apiKey.trim() : (body.clearKey ? '' : (current.apiKey || '')),
-        model: body.model || current.model || 'gemini-2.5-flash'
+        model: body.model || current.model || 'gemini-3.5-flash-lite'
       };
       writeJson(CONFIG_FILE, updated);
       const cfg = getConfig();

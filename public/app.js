@@ -16,7 +16,7 @@ const state = {
   timerSeconds: 0,
   timerRunning: false,
   timerInterval: null,
-  config: { hasApiKey: false, model: 'gemini-2.5-flash', maskedKey: '' }
+  config: { hasApiKey: false, model: 'gemini-3.5-flash-lite', maskedKey: '' }
 };
 
 const el = id => document.getElementById(id);
@@ -636,7 +636,7 @@ function bindEvents() {
   // Settings Modal
   el('btn-open-settings').addEventListener('click', () => {
     el('input-api-key').value = '';
-    el('select-model').value = state.config.model || 'gemini-2.5-flash';
+    el('select-model').value = state.config.model || 'gemini-3.5-flash-lite';
     el('current-key-status').textContent = state.config.hasApiKey
       ? `Saved key: ${state.config.maskedKey} (leave blank to keep)`
       : 'No API key saved yet. Built-in problems work offline; add a key to generate new ones.';
